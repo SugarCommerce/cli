@@ -1,8 +1,8 @@
 # CLI
 
-WP-CLI commands for a WordPress plugin -- output a test can record instead
-of printing, and `list` and `get` over the plugin's own records, a batch at
-a time.
+WP-CLI commands for a WordPress plugin -- every ability it registers made a
+command, output a test can record instead of printing, and `list` and `get`
+over the plugin's own records, a batch at a time.
 
 ## What it does
 
@@ -24,6 +24,11 @@ plugin's `{prefix}_get_{type}s()`, `{prefix}_count_{type}s()` and
 `{prefix}_get_{type}()`.
 
 ## Features
+
+* Every ability under a plugin's namespaces -- its own and its add-ons' -- a command, made from the ability, so the command line never falls behind
+* `myshop/refund-order` is `wp myshop order refund`; an ability's `meta.cli` can name it otherwise, or keep it off
+* Arguments, help, enum checks and flags from the ability's input schema; output as a table, JSON, CSV, YAML, ids or a count
+* Run as a user, through the ability's own permission check; asks before anything destructive unless `--yes`
 
 * WP-CLI's output behind one class: rows, one record, a nested answer, a line, success, a warning, an error, a question
 * A recorder for tests: everything said in order, the last table printed, an error or a "no" as an exception with its message
@@ -85,6 +90,87 @@ wp myshop order list --number=0 --format=ids
 wp myshop order list --is_test=0 --format=count
 wp myshop order get 12 --format=json
 ```
+
+## Abilities as commands
+
+```php
+use SugarCommerce\Cli\Abilities;
+
+add_action( 'wp_loaded', function () {
+	if ( defined( 'WP_CLI' ) && WP_CLI && Abilities::wanted( 'myshop' ) ) {
+		( new Abilities(
+			'myshop',
+			[
+				'namespaces'  => [ 'myshop', 'myshop-*' ],                       // whose abilities, in order of precedence
+				'around'      => fn( callable $run ) => My_Audit::as_cli( $run ), // optional: wraps each run
+				'description' => 'Run the shop from the command line.',
+			]
+		) )->register();
+	}
+} );
+```
+
+Every ability whose namespace matches is a command under `wp myshop`, made
+from the ability as WordPress holds it -- one registered by an add-on next
+week is a command next week, with nothing written for it.
+
+**Its name.** The part after the slash is read as words. When the first is
+a verb (`Names::VERBS`: list, get, add, create, update, set, delete,
+refund, pause, sign...), the next word is the noun, made singular, and is
+the group; the verb with any words after the noun is the command. When the
+first word is not a verb, it is the group and the rest the command.
+
+| Ability | Command |
+|---|---|
+| `myshop/list-orders` | `wp myshop order list` |
+| `myshop/refund-order` | `wp myshop order refund` |
+| `myshop/pause-subscription` | `wp myshop subscription pause` |
+| `myshop/set-product-status` | `wp myshop product set-status` |
+| `myshop/add-to-collection` | `wp myshop collection add` (to, from, for... after the verb are dropped) |
+| `myshop/sign-out-customer` | `wp myshop customer sign-out` (out, up, off... belong to the verb) |
+| `myshop/customer-activity` | `wp myshop customer activity` |
+| `myshop-reviews/add-review` | `wp myshop review add` |
+
+An ability names itself otherwise in its meta, `'cli' => 'fraud add-rule'`,
+or keeps off the command line with `'cli' => false`. As an array,
+`meta.cli` also takes `positional` (`[ 'collection', 'products...' ]`),
+`fields` (a list's default columns), `rows` (the property holding a list's
+rows, or false), `confirm` and `examples` (`[ 'What it shows' => '--status=active' ]`).
+Two abilities that come to one command: the first namespace in the list
+keeps it, and `collisions()` names the other.
+
+**Its arguments**, from the input schema: each required property that is
+one value is positional, in the order `required` lists them, and a last
+required list takes the rest (`<products>...`); every other property is
+`--<name>=<value>`; a yes-or-no is `--flag` / `--no-flag`; a list is
+comma-separated or JSON, a structure JSON; any value `@path` is read from
+that file. A property named as WP-CLI or the command already uses an
+option (`user`, `url`, `format`, `fields`, `yes`...) is `--input-<name>`. A
+value from a fixed set is checked, and the set is in the help. `wp help
+myshop order refund` is the ability's label, its description and each
+property's description.
+
+**Its answer**: rows as a table -- for a command that lists (its verb is
+`list`), the first list of records in the answer -- and anything else one
+record, a field to a line. `--format=json|yaml` prints the whole answer as
+the ability gave it, `csv` a table, `ids` the rows' ids, `count` how many;
+`--fields=` picks columns; `--porcelain` prints the id of what a change made.
+
+**As a user.** WP-CLI runs as nobody; a command needs `--user=<login>` (or
+`user:` in wp-cli.yml), and stops unless that user passes the ability's own
+permission check. **Asks first** when the ability is annotated destructive
+(or `meta.cli.confirm`), unless `--yes`. It runs `WP_Ability::execute()`,
+held to the input schema and its hooks.
+
+`commands()`, `command( $ability )`, `help( $command )` and `run( $command,
+$args, $assoc )` work without WP-CLI, for a test -- hand the constructor a
+`Recorder`. `wanted( $root )` is false for a run of WP-CLI that is not `wp
+{root}`, `wp help` or `wp cli`, so `wp option get` does not pay to make the
+commands.
+
+A hand-written command class registered before `register()` keeps its
+group; a command made from an ability takes the place of one of the same
+name in it.
 
 ## Output
 
@@ -154,12 +240,18 @@ last page costs what the first does; any other order pages by offset.
 * `src/Output.php`: WP-CLI's output, behind one class.
 * `src/Recorder.php`, `src/Stopped.php`: the output a test hands a command, and where it stopped.
 * `src/Records.php`: `list` and `get` for one kind of record.
+* `src/Abilities.php`, `src/Traits/Abilities/Commands.php`: every ability a command.
+* `src/Names.php`: an ability's name made a command's.
+* `src/Arguments.php`, `src/Traits/Arguments/`: a command's arguments from an input schema, and back.
+* `src/Answer.php`: an ability's answer, printed.
+* `src/Group.php`: a group of commands with no class of its own.
 
 ## Security
 
 * A record is read only by id typed as digits: `1 OR 1` is no record, not a query
 * An option's key is cleaned before it reaches a query, and only a scalar value is passed
 * Nothing irreversible without a question, unless `--yes` was given
+* An ability's command runs as a named user and only when that user passes the ability's permission check
 * A list of every row reads 500 at a time and lets each page go, so `--number=0` on a big table never holds it all in memory
 
 ## Requirements

@@ -29,6 +29,9 @@ namespace {
 	$GLOBALS['cli_queries'] = [];
 	$GLOBALS['cli_counts']  = [];
 	$GLOBALS['cli_forgot']  = [];
+	$GLOBALS['cli_user']    = 0;
+	$GLOBALS['cli_added']   = [];
+	$GLOBALS['cli_args']    = [];
 
 	if ( ! function_exists( '__' ) ) {
 		function __( $text, $domain = 'default' ) {
@@ -48,10 +51,50 @@ namespace {
 		}
 	}
 
+	if ( ! function_exists( 'get_current_user_id' ) ) {
+		function get_current_user_id() {
+			return (int) $GLOBALS['cli_user'];
+		}
+	}
+
+	if ( ! function_exists( 'wp_get_current_user' ) ) {
+		function wp_get_current_user() {
+			return (object) [ 'ID' => (int) $GLOBALS['cli_user'], 'user_login' => 'user' . (int) $GLOBALS['cli_user'] ];
+		}
+	}
+
+	if ( ! function_exists( 'is_wp_error' ) ) {
+		function is_wp_error( $thing ) {
+			return $thing instanceof WP_Error;
+		}
+	}
+
 	/**
-	 * WP-CLI, as far as Output uses it.
+	 * WordPress's error, as far as a command reads one.
+	 */
+	class WP_Error {
+
+		public function __construct( public string $code = '', public string $message = '' ) {}
+
+		public function get_error_message() {
+			return $this->message;
+		}
+	}
+
+	/**
+	 * WP-CLI, as far as Output and Abilities use it.
 	 */
 	class WP_CLI {
+
+		public static function add_command( $name, $callable, $args = [] ) {
+			$GLOBALS['cli_added'][ $name ] = [ $callable, $args ];
+
+			return true;
+		}
+
+		public static function get_runner() {
+			return (object) [ 'arguments' => $GLOBALS['cli_args'] ];
+		}
 
 		public static function log( $message ) {
 			$GLOBALS['cli_printed'][] = [ 'log', $message ];
@@ -201,6 +244,9 @@ namespace {
 		$GLOBALS['cli_queries'] = [];
 		$GLOBALS['cli_counts']  = [];
 		$GLOBALS['cli_forgot']  = [];
+		$GLOBALS['cli_user']    = 0;
+		$GLOBALS['cli_added']   = [];
+		$GLOBALS['cli_args']    = [];
 	}
 }
 
@@ -216,6 +262,15 @@ namespace WP_CLI {
 		public function display_item( $item ) {
 			$GLOBALS['cli_printed'][] = [ 'display_item', $item, $this->assoc, $this->fields ];
 		}
+	}
+}
+
+namespace WP_CLI\Dispatcher {
+
+	/**
+	 * A group of commands, as far as Group extends it.
+	 */
+	class CommandNamespace {
 	}
 }
 

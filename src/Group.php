@@ -16,11 +16,12 @@ use WP_CLI\Dispatcher\CommandNamespace;
 
 defined( 'ABSPATH' ) || exit;
 
+// A group of commands made from abilities -- `wp myshop order` -- that has
+// no class of commands to hang them on. Only ever loaded under WP-CLI. Its
+// docblock is what `wp help` shows, so it says only that.
+
 /**
  * See the commands under it.
- *
- * A group of commands made from abilities -- `wp myshop order` -- that has
- * no class of commands to hang them on. Only ever loaded under WP-CLI.
  *
  * @since 1.0.0
  */

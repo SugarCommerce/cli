@@ -30,6 +30,8 @@ trait Values {
 	 *
 	 * @return mixed
 	 * @throws InvalidArgumentException When there is no file to read.
+	 *
+	 * @since 1.0.0
 	 */
 	private static function from_file( mixed $value ): mixed {
 		if ( ! is_string( $value ) || ! str_starts_with( $value, '@' ) || strlen( $value ) < 2 ) {
@@ -53,6 +55,7 @@ trait Values {
 	 * @param array<string, mixed> $property Its property.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	private static function cast( mixed $value, array $property ): mixed {
 		$types = self::types( $property );
@@ -114,6 +117,8 @@ trait Values {
 	 *
 	 * @return void
 	 * @throws InvalidArgumentException When the value is not one of the set.
+	 *
+	 * @since 1.0.0
 	 */
 	private static function check( string $name, mixed $value, array $property, array $plan ): void {
 		$enum   = self::enum( $property );

@@ -65,7 +65,7 @@ abstract class Records {
 	protected Output $out;
 
 	/**
-	 * Construct.
+	 * Point the commands at a plugin's functions and say where they print.
 	 *
 	 * @param string      $prefix The plugin's function prefix: `myshop` for `myshop_get_orders()`.
 	 * @param Output|null $out    What prints; WP-CLI's by default.

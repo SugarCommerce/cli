@@ -233,6 +233,7 @@ final class Arguments {
 	 * @param array<string, mixed> $schema The schema.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private static function properties( array $schema ): array {
 		$properties = [];
@@ -250,6 +251,7 @@ final class Arguments {
 	 * @param array<string, mixed> $property The property.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private static function types( array $property ): array {
 		if ( ! isset( $property['type'] ) && isset( $property['enum'] ) ) {
@@ -265,6 +267,7 @@ final class Arguments {
 	 * @param array<string, mixed> $property The property.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_value( array $property ): bool {
 		$types = self::types( $property );
@@ -278,6 +281,7 @@ final class Arguments {
 	 * @param array<string, mixed> $property The property.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_list( array $property ): bool {
 		return [ 'array' ] === self::types( $property ) && self::is_value( (array) ( $property['items'] ?? [] ) );
@@ -289,6 +293,7 @@ final class Arguments {
 	 * @param array<string, mixed> $property The property.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_flag( array $property ): bool {
 		return [ 'boolean' ] === self::types( $property );
@@ -300,6 +305,7 @@ final class Arguments {
 	 * @param array<string, mixed> $property The property.
 	 *
 	 * @return array<int, scalar>|null
+	 * @since 1.0.0
 	 */
 	private static function enum( array $property ): ?array {
 		$enum = $property['enum'] ?? null;
@@ -317,6 +323,7 @@ final class Arguments {
 	 * @param string $name The property.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function option( string $name ): string {
 		return in_array( $name, self::RESERVED, true ) || str_starts_with( $name, 'no-' ) ? 'input-' . $name : $name;

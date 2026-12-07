@@ -32,6 +32,7 @@ trait Commands {
 	 * @param object $ability The ability.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	private function spec( object $ability ): ?array {
 		$name = (string) $ability->get_name();
@@ -115,6 +116,7 @@ trait Commands {
 	 * @param string $command What `meta.cli` says: `fraud add-rule`.
 	 *
 	 * @return string[]|null
+	 * @since 1.0.0
 	 */
 	private static function named( string $command ): ?array {
 		$words = array_values( array_filter( explode( ' ', strtolower( trim( $command ) ) ), 'strlen' ) );
@@ -143,6 +145,7 @@ trait Commands {
 	 * @param array<int|string, string>        $examples Its examples: commands, or what each shows => the command.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function longdesc( object $ability, array $words, array $synopsis, bool $confirm, array $examples ): string {
 		$text = wordwrap( trim( (string) preg_replace( '/\s+/', ' ', (string) $ability->get_description() ) ), 78 ) . "\n\n";
@@ -179,6 +182,7 @@ trait Commands {
 	 * @param array<int, string>   $args Its positional arguments.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function question( array $spec, array $args ): string {
 		$args = array_filter( array_map( 'strval', $args ), 'strlen' );

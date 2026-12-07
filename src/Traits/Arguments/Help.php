@@ -92,6 +92,7 @@ trait Help {
 	 * @param string               $renamed  The property's own name, when its option is called something else.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function describe( array $property, string $renamed = '' ): string {
 		$text  = trim( (string) preg_replace( '/\s+/', ' ', (string) ( $property['description'] ?? $property['title'] ?? '' ) ) );
@@ -133,6 +134,7 @@ trait Help {
 	 * @param mixed $value A value.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function yaml( mixed $value ): string {
 		$text = (string) $value;

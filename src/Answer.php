@@ -264,6 +264,7 @@ final class Answer {
 	 * @param array<string, mixed> $assoc  The command's options.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function record( array $answer, string $format, array $fields, array $assoc ): void {
 		if ( 'ids' === $format ) {
@@ -297,6 +298,7 @@ final class Answer {
 	 * @param array<mixed> $value The value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_records( array $value ): bool {
 		if ( ! array_is_list( $value ) ) {
@@ -318,6 +320,7 @@ final class Answer {
 	 * @param array<string, mixed> $schema The output schema.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	private static function row_schema( array $schema ): array {
 		$items = $schema['items'] ?? null;

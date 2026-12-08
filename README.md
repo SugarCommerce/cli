@@ -257,7 +257,7 @@ last page costs what the first does; any other order pages by offset.
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later, and WP-CLI to run the commands
+* WordPress 7.2 or later, and WP-CLI to run the commands
 
 ## License
 

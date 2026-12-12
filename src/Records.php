@@ -12,6 +12,8 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Cli;
 
+use SugarCommerce\Support\Arr;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -237,7 +239,7 @@ abstract class Records {
 	protected function count( array $assoc ): int {
 		$query = $this->args( $assoc );
 		$count = $this->prefix . '_count_' . $this->type() . 's';
-		$total = max( 0, (int) $count( array_diff_key( $query, array_flip( [ 'number', 'offset', 'orderby', 'order' ] ) ) ) - $query['offset'] );
+		$total = max( 0, (int) $count( Arr::except( $query, [ 'number', 'offset', 'orderby', 'order' ] ) ) - $query['offset'] );
 
 		return $query['number'] > 0 ? min( $query['number'], $total ) : $total;
 	}

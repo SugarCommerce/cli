@@ -18,7 +18,8 @@
     "testing"
   ],
   "require": {
-    "php": ">=8.3"
+    "php": ">=8.3",
+    "sugarcommerce/support": "dev-main"
   },
   "require-dev": {
     "phpcompatibility/phpcompatibility-wp": "^2.1",
@@ -58,5 +59,14 @@
   "support": {
     "issues": "https://github.com/sugarcommerce/cli/issues",
     "source": "https://github.com/sugarcommerce/cli"
-  }
+  },
+  "repositories": [
+    {
+      "type": "path",
+      "url": "../support",
+      "options": {
+        "symlink": false
+      }
+    }
+  ]
 }

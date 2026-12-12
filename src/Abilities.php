@@ -14,6 +14,7 @@ namespace SugarCommerce\Cli;
 
 use InvalidArgumentException;
 use SugarCommerce\Cli\Traits\Abilities\Commands;
+use SugarCommerce\Support\Arr;
 use Throwable;
 use WP_CLI;
 
@@ -377,7 +378,7 @@ final class Abilities {
 		}
 
 		try {
-			$input = Arguments::input( $schema, $spec['plan'], $args, array_diff_key( $assoc, array_flip( self::OWN ) ) );
+			$input = Arguments::input( $schema, $spec['plan'], $args, Arr::except( $assoc, self::OWN ) );
 		} catch ( InvalidArgumentException $wrong ) {
 			$this->out->error( $wrong->getMessage() );
 		}

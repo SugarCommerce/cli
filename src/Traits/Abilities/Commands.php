@@ -44,7 +44,7 @@ trait Commands {
 		}
 
 		$hint  = is_string( $hint ) ? [ 'command' => $hint ] : (array) $hint;
-		$words = self::named( (string) ( $hint['command'] ?? '' ) ) ?? Names::words( $name, $this->verbs );
+		$words = self::named( (string) ( $hint['command'] ?? '' ) ) ?? Names::words( $this->short( $name ), $this->verbs );
 
 		if ( [] === $words ) {
 			return null;

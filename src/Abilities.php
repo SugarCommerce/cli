@@ -32,7 +32,11 @@ defined( 'ABSPATH' ) || exit;
  * ```
  *
  * - **Its name** from the ability's: `myshop/refund-order` is `wp myshop
- *   order refund` (Names). An ability's `meta.cli` changes it: `'cli' =>
+ *   order refund` (Names). Abilities that share a namespace with others --
+ *   a plugin's on EDD's list, `edd/fee-rule-list` -- are picked by
+ *   `prefixes` instead, and named from what follows the prefix: with
+ *   `edd/fee-`, `edd/fee-rule-list` is `wp {root} rule list`. An ability's
+ *   `meta.cli` changes it: `'cli' =>
  *   'fraud add-rule'`, or `[ 'command' => 'fraud add-rule' ]`; `'cli' =>
  *   false` leaves it off the command line.
  * - **Its arguments** from the ability's input schema (Arguments), its
@@ -72,6 +76,13 @@ final class Abilities {
 	 * @var string[]
 	 */
 	private array $namespaces;
+
+	/**
+	 * Which abilities, when given: what their full names start with.
+	 *
+	 * @var string[]
+	 */
+	private array $prefixes;
 
 	/**
 	 * More words read as verbs (Names::VERBS).
@@ -138,6 +149,9 @@ final class Abilities {
 	 *
 	 *     @type string[]      $namespaces  Patterns for the abilities' namespaces, in order of precedence:
 	 *                                      `[ 'myshop', 'myshop-*' ]`. The root by default.
+	 *     @type string[]      $prefixes    In place of namespaces: what the abilities' full names start
+	 *                                      with, in order of precedence -- `[ 'edd/fee-' ]` -- for abilities
+	 *                                      in a namespace they share. Each is named from what follows.
 	 *     @type string[]      $verbs       More words to read as verbs in a name.
 	 *     @type callable      $around      fn( callable $run, object $ability, array $input ): mixed --
 	 *                                      wraps each run, and answers what $run() does.
@@ -150,6 +164,7 @@ final class Abilities {
 	 */
 	public function __construct( private string $root, array $config = [], ?Output $out = null ) {
 		$this->namespaces  = array_values( array_map( 'strval', (array) ( $config['namespaces'] ?? [ $root ] ) ) );
+		$this->prefixes    = array_values( array_filter( array_map( 'strval', (array) ( $config['prefixes'] ?? [] ) ) ) );
 		$this->verbs       = array_values( array_map( 'strval', (array) ( $config['verbs'] ?? [] ) ) );
 		$this->around      = is_callable( $config['around'] ?? null ) ? $config['around'] : null;
 		$this->source      = is_callable( $config['abilities'] ?? null ) ? $config['abilities'] : null;
@@ -262,27 +277,70 @@ final class Abilities {
 	 * @since 1.0.0
 	 */
 	public function abilities(): array {
-		$all     = null !== $this->source ? call_user_func( $this->source ) : ( function_exists( 'wp_get_abilities' ) ? wp_get_abilities() : [] );
-		$matched = array_fill( 0, count( $this->namespaces ), [] );
+		$all      = null !== $this->source ? call_user_func( $this->source ) : ( function_exists( 'wp_get_abilities' ) ? wp_get_abilities() : [] );
+		$patterns = [] !== $this->prefixes ? $this->prefixes : $this->namespaces;
+		$matched  = array_fill( 0, count( $patterns ), [] );
 
 		foreach ( (array) $all as $ability ) {
 			if ( ! is_object( $ability ) || ! method_exists( $ability, 'get_name' ) ) {
 				continue;
 			}
 
-			$name      = (string) $ability->get_name();
-			$namespace = strstr( $name, '/', true );
+			$name  = (string) $ability->get_name();
+			$index = $this->matches( $name );
 
-			foreach ( $this->namespaces as $index => $pattern ) {
-				if ( false !== $namespace && fnmatch( $pattern, $namespace ) ) {
-					$matched[ $index ][ $name ] = $ability;
-
-					break;
-				}
+			if ( null !== $index ) {
+				$matched[ $index ][ $name ] = $ability;
 			}
 		}
 
 		return array_merge( ...$matched );
+	}
+
+	/**
+	 * Which of the prefixes (or, without any, the namespaces) an ability's
+	 * name answers to first.
+	 *
+	 * @param string $name The ability's full name.
+	 *
+	 * @return int|null Its place among them, or null for none.
+	 * @since 1.0.0
+	 */
+	private function matches( string $name ): ?int {
+		if ( [] !== $this->prefixes ) {
+			foreach ( $this->prefixes as $index => $prefix ) {
+				if ( str_starts_with( $name, $prefix ) && strlen( $name ) > strlen( $prefix ) ) {
+					return $index;
+				}
+			}
+
+			return null;
+		}
+
+		$namespace = strstr( $name, '/', true );
+
+		foreach ( $this->namespaces as $index => $pattern ) {
+			if ( false !== $namespace && fnmatch( $pattern, $namespace ) ) {
+				return $index;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * What an ability's command is named from: the name after its prefix,
+	 * or the whole name, whose namespace Names drops.
+	 *
+	 * @param string $name The ability's full name.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	private function short( string $name ): string {
+		$index = [] !== $this->prefixes ? $this->matches( $name ) : null;
+
+		return null !== $index ? substr( $name, strlen( $this->prefixes[ $index ] ) ) : $name;
 	}
 
 	/**

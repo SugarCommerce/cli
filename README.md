@@ -27,6 +27,7 @@ plugin's `{prefix}_get_{type}s()`, `{prefix}_count_{type}s()` and
 
 * Every ability under a plugin's namespaces -- its own and its add-ons' -- a command, made from the ability, so the command line never falls behind
 * `myshop/refund-order` is `wp myshop order refund`; an ability's `meta.cli` can name it otherwise, or keep it off
+* Abilities in a namespace shared with others -- a plugin's on EDD's `edd/` list -- picked by `prefixes` instead and named from what follows: with `edd/fee-`, `edd/fee-rule-list` is `wp myshop rule list`
 * Arguments, help, enum checks and flags from the ability's input schema; output as a table, JSON, CSV, YAML, ids or a count
 * Run as a user, through the ability's own permission check; asks before anything destructive unless `--yes`
 
@@ -113,6 +114,18 @@ add_action( 'wp_loaded', function () {
 Every ability whose namespace matches is a command under `wp myshop`, made
 from the ability as WordPress holds it -- one registered by an add-on next
 week is a command next week, with nothing written for it.
+
+Abilities that live in a namespace other plugins share -- a plugin's
+abilities registered as EDD's own are all `edd/...` -- are picked by what
+their names start with instead, and named from what follows:
+
+```php
+new Abilities( 'edd-fees', [ 'prefixes' => [ 'edd/conditional-fee-' ] ] );
+// edd/conditional-fee-rule-list  ->  wp edd-fees rule list
+// edd/conditional-fee-cart-test  ->  wp edd-fees cart test
+```
+
+`prefixes` takes the place of `namespaces`, in order of precedence.
 
 **Its name.** The part after the slash is read as words. When the first is
 a verb (`Names::VERBS`: list, get, add, create, update, set, delete,

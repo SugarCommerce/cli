@@ -96,6 +96,23 @@ final class AbilitiesTest extends TestCase {
 		$this->assertSame( [ 'myshop/internal-thing' ], $commands->hidden() );
 	}
 
+	public function test_prefixes_pick_a_plugins_abilities_from_a_shared_namespace_and_name_them_from_the_rest(): void {
+		$this->abilities = [
+			'edd/order-read'          => new Ability( 'edd/order-read' ),
+			'edd/fee-rule-list'       => new Ability( 'edd/fee-rule-list' ),
+			'edd/fee-rule-set-status' => new Ability( 'edd/fee-rule-set-status' ),
+			'edd/fee-cart-test'       => new Ability( 'edd/fee-cart-test' ),
+			'edd/fee-'                => new Ability( 'edd/fee-' ),
+			'edd/feed-list'           => new Ability( 'edd/feed-list' ),
+		];
+
+		$commands = $this->commands( null, [ 'prefixes' => [ 'edd/fee-' ] ] );
+
+		$this->assertSame( [ 'rule list', 'rule set-status', 'cart test' ], array_keys( $commands->commands() ) );
+		$this->assertSame( 'rule list', $commands->command( 'edd/fee-rule-list' ) );
+		$this->assertNull( $commands->command( 'edd/order-read' ) );
+	}
+
 	public function test_register_adds_the_root_its_groups_and_each_command(): void {
 		$this->commands()->register();
 

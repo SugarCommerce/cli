@@ -63,7 +63,7 @@
   "repositories": [
     {
       "type": "path",
-      "url": "../support",
+      "url": "../*",
       "options": {
         "symlink": false
       }

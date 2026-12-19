@@ -3,7 +3,7 @@
   "description": "WP-CLI commands for WordPress plugins, made from their abilities.",
   "type": "library",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/sugarcommerce/cli",
+  "homepage": "https://github.com/SugarCommerce/cli",
   "authors": [
     {
       "name": "David Sherlock",
@@ -57,8 +57,8 @@
     "format:check": "phpcs --standard=phpcs-format.xml.dist"
   },
   "support": {
-    "issues": "https://github.com/sugarcommerce/cli/issues",
-    "source": "https://github.com/sugarcommerce/cli"
+    "issues": "https://github.com/SugarCommerce/cli/issues",
+    "source": "https://github.com/SugarCommerce/cli"
   },
   "repositories": [
     {

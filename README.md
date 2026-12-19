@@ -238,7 +238,7 @@ said.
 | `pages( $assoc )` | the same, a page at a time, as a generator |
 | `count( $assoc )` | how many, by a count |
 | `args( $assoc )` | the query the options make |
-| `forget( $rows )` | let a page go from the object cache: through `{prefix}_components()->get( $type )->query()->forget_items()` (sugarcommerce/data) when there is one |
+| `forget( $rows )` | let a page go from the object cache: through `{prefix}_components()->get( $type )->query()->forget_items()` (sugarcommerce/custom-tables) when there is one |
 | `PAGE` | rows a query; 500 |
 
 Options that shape the answer -- `format`, `fields`, `number`, `offset`,

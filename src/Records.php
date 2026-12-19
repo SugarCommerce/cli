@@ -301,7 +301,7 @@ abstract class Records {
 	 * Drop a page of rows from the object cache.
 	 *
 	 * Through the table's query from `{prefix}_components()`, the registry
-	 * sugarcommerce/data gives a plugin, when there is one and its query
+	 * sugarcommerce/custom-tables gives a plugin, when there is one and its query
 	 * can forget rows; otherwise the rows are left as they are.
 	 *
 	 * @param array<int, object> $rows The rows.

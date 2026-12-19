@@ -216,7 +216,7 @@ namespace {
 	}
 
 	/**
-	 * The registry a plugin on sugarcommerce/data has, as far as forgetting
+	 * The registry a plugin on sugarcommerce/custom-tables has, as far as forgetting
 	 * rows goes.
 	 */
 	function clitest_components(): object {

@@ -1,6 +1,6 @@
 {
   "name": "sugarcommerce/cli",
-  "description": "WP-CLI commands for a WordPress plugin -- output a test can record instead of printing, and list and get over a plugin's own records, a batch at a time.",
+  "description": "WP-CLI commands for WordPress plugins, made from their abilities.",
   "type": "library",
   "license": "GPL-2.0-or-later",
   "homepage": "https://github.com/sugarcommerce/cli",
